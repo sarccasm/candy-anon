@@ -2,6 +2,7 @@ import {fileURLToPath} from 'node:url';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  base: process.env.BASE_PATH || '/',
   build: { rollupOptions: { input: { main: "index.html", admin: "admin.html" } } },
   server: {
     fs: {strict:true,allow:[fileURLToPath(new URL('.',import.meta.url))],deny:['.env','.env.*','**/.git/**','**/.local/**','**/*.pem','**/*.key','**/*.pfx']},
