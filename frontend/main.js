@@ -2,7 +2,7 @@ import { importRecipientKey, encryptDelivery } from "./pgp.js";
 
 const CONFIG = {
   API_BASE: "/api",
-  PUBKEY_URL: "/pubkey.asc",
+  PUBKEY_URL: `${import.meta.env.BASE_URL}pubkey.asc`,
   NAME_MIN: 2,
   NAME_MAX: 60,
   ADDRESS_MIN: 4,
@@ -72,7 +72,7 @@ function renderGrid(list){
     const card=document.createElement("div");
     card.className="card";
     const artId=/^c[1-8]$/.test(item.id)?item.id:null;
-    card.innerHTML=`<div class="product-art ${item.color} ${artId?"pop-art pop-"+artId:""}" aria-hidden="true"><span class="product-index">SAMPLE / ${String(CANDIES.indexOf(item)+1).padStart(2,"0")}</span>${artId?`<img class="candy-illustration" src="/candy/${artId}.svg" alt="" width="360" height="300">`:`<div class="mini-candy"><span>✳</span></div>`}<span class="sample-seal">CA—LAB</span><span class="sample-barcode"></span></div><div class="product-info"><div class="product-stock">${left>0?"● In stock":"○ Out of stock"}</div><h3>${escapeHtml(item.name)}</h3><p class="product-tags">${escapeHtml(item.tag)||"Your next sweet discovery"}</p><div class="product-bottom"><strong>${usd(item.priceUsd)}</strong><button data-id="${escapeHtml(item.id)}" class="chip addBtn" ${canAdd?"":"disabled"} aria-label="Add ${escapeHtml(item.name)} to cart">${canAdd?"Add to cart +":"Unavailable"}</button></div></div>`;
+    card.innerHTML=`<div class="product-art ${item.color} ${artId?"pop-art pop-"+artId:""}" aria-hidden="true"><span class="product-index">SAMPLE / ${String(CANDIES.indexOf(item)+1).padStart(2,"0")}</span>${artId?`<img class="candy-illustration" src="${import.meta.env.BASE_URL}candy/${artId}.svg" alt="" width="360" height="300">`:`<div class="mini-candy"><span>✳</span></div>`}<span class="sample-seal">CA—LAB</span><span class="sample-barcode"></span></div><div class="product-info"><div class="product-stock">${left>0?"● In stock":"○ Out of stock"}</div><h3>${escapeHtml(item.name)}</h3><p class="product-tags">${escapeHtml(item.tag)||"Your next sweet discovery"}</p><div class="product-bottom"><strong>${usd(item.priceUsd)}</strong><button data-id="${escapeHtml(item.id)}" class="chip addBtn" ${canAdd?"":"disabled"} aria-label="Add ${escapeHtml(item.name)} to cart">${canAdd?"Add to cart +":"Unavailable"}</button></div></div>`;
     grid.appendChild(card);
   });
   $$(".addBtn").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.getAttribute("data-id");const left=STOCK.has(id)?STOCK.get(id):0;const already=inCartQty(id);if(already+1>left){btn.setAttribute("disabled","disabled");btn.textContent="Unavailable";return;}addToCart(id);btn.classList.add("pulse");setTimeout(()=>btn.classList.remove("pulse"),300);}));
