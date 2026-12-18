@@ -29,7 +29,7 @@ let payAmountSats = 0;
 let cachedPubKey = null;
 let STOCK = new Map();
 
-function usd(v){const n=Number(v);return Number.isFinite(n)?`$${n.toFixed(2)}`:"$0.00";}
+function usd(v){if(v==null)return "—";const n=Number(v);return Number.isFinite(n)?`$${n.toFixed(2)}`:"$0.00";}
 
 function normalizeCartSchema(){
   cart=(Array.isArray(cart)?cart:[]).map(it=>{
@@ -58,7 +58,17 @@ async function fetchStock(){
       color:["bglight","bgmint","bgchoc","bgpink","bgamber"].includes(p.color)?p.color:"bglight"}));
     STOCK=new Map(products.map(p=>[p.id,Number(p.stock||0)]));
     return true;
-  }catch{CANDIES=[];STOCK=new Map();return false;}
+  }catch{CANDIES=await loadDesignCatalog();STOCK=new Map();return false;}
+}
+// Fallback when the API is unavailable (e.g. static hosting): show the sample
+// designs with pictures, but no price and nothing purchasable.
+async function loadDesignCatalog(){
+  try{
+    const r=await fetch(`${import.meta.env.BASE_URL}candy-designs.json`,{cache:"no-store"});
+    if(!r.ok)throw Error("designs_unavailable");
+    const list=await r.json();
+    return list.map(d=>({id:d.id,name:d.name,priceUsd:null,tag:"Sample design",color:"bglight"}));
+  }catch{return [];}
 }
 function inCartQty(id){return (Array.isArray(cart)?cart:[]).reduce((s,it)=>s+(it.id===id?Number(it.qty||0):0),0);}
 
