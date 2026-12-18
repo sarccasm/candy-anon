@@ -26,6 +26,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx vite build
+          # The admin UI must not be published on static hosting.
+          rm -f dist/admin.html dist/assets/admin-*.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
